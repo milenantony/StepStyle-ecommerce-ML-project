@@ -1,0 +1,153 @@
+{% load static %} {% include 'header.html' %}
+
+<style>
+  .alert-container {
+    margin-top: 40px;
+    margin-bottom: 60px;
+  }
+
+  .alert-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: white;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 15px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    transition: 0.25s;
+  }
+
+  .alert-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .alert-icon {
+    font-size: 28px;
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: white;
+  }
+
+  .alert-high {
+    background: #e74c3c;
+  }
+
+  .alert-medium {
+    background: #f39c12;
+  }
+
+  .alert-message {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .alert-date {
+    font-size: 13px;
+    color: #777;
+  }
+
+  .alert-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .badge-high {
+    background: #e74c3c;
+  }
+
+  .badge-medium {
+    background: #f39c12;
+  }
+
+  .empty-alert {
+    text-align: center;
+    padding: 60px;
+    color: #888;
+  }
+
+  .empty-alert i {
+    font-size: 45px;
+    margin-bottom: 10px;
+  }
+</style>
+
+<div class="breadcrumbs">
+  <div class="container">
+    <div class="row">
+      <div class="col">
+        <p class="bread">
+          <span><a href="{% url 'home' %}">Home</a></span> /
+          <span>Security Alerts 🔔</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container alert-container">
+  <div style="text-align: center; margin-bottom: 35px">
+    <h2 style="font-weight: 600">Security Alerts</h2>
+
+    <p style="color: #777">
+      Only Medium and High risk alerts from the security monitoring system
+    </p>
+  </div>
+
+  {% for n in notifications %}
+
+  <div class="alert-card">
+    <!-- ICON -->
+
+    <div
+      class="alert-icon {% if n.level == 'HIGH' %} alert-high {% else %} alert-medium {% endif %}"
+    >
+      {% if n.level == "HIGH" %} 🚨 {% else %} ⚠ {% endif %}
+    </div>
+
+    <!-- MESSAGE -->
+
+    <div class="alert-message">
+      {{n.message}}
+
+      <div class="alert-date">{{n.date}}</div>
+    </div>
+
+    <!-- BADGE -->
+
+    <div>
+      {% if n.level == "HIGH" %}
+
+      <span class="alert-badge badge-high"> HIGH RISK </span>
+
+      {% else %}
+
+      <span class="alert-badge badge-medium"> MEDIUM ALERT </span>
+
+      {% endif %}
+    </div>
+  </div>
+
+  {% empty %}
+
+  <div class="empty-alert">
+    <i class="fa fa-shield"></i>
+
+    <h4>No Medium or High Alerts</h4>
+
+    <p>Your transactions look safe.</p>
+  </div>
+
+  {% endfor %}
+</div>
+
+{% include 'footer.html' %}

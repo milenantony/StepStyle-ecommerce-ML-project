@@ -1,0 +1,289 @@
+{% load static %} {% include 'header.html' %}
+
+<style>
+  body {
+    background: #f5f6fa;
+    font-family: "Poppins", sans-serif;
+  }
+
+  /* PAGE HEADER */
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 35px;
+  }
+
+  .page-header h3 {
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .page-header p {
+    color: #777;
+    font-size: 14px;
+  }
+
+  /* FILTER BAR */
+
+  .filter-bar {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .filter-btn {
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #ddd;
+    background: white;
+    color: #444;
+    text-decoration: none;
+    transition: all 0.25s ease;
+  }
+
+  .filter-btn:hover {
+    background: #2c3e50;
+    color: white;
+  }
+
+  .filter-btn.active {
+    background: #2c3e50;
+    color: white;
+    border-color: #2c3e50;
+  }
+
+  /* ORDER CARD */
+
+  .order-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px;
+    border-radius: 12px;
+    background: white;
+    margin-bottom: 18px;
+    border: 1px solid #eee;
+    transition: 0.3s;
+  }
+
+  .order-card:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+  }
+
+  /* PRODUCT IMAGE */
+
+  .order-image {
+    width: 130px;
+    height: 110px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  /* DETAILS */
+
+  .order-details {
+    flex: 1;
+  }
+
+  .order-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .order-meta {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.7;
+  }
+
+  /* STATUS */
+
+  .order-status {
+    text-align: right;
+    min-width: 140px;
+  }
+
+  .badge {
+    padding: 8px 16px;
+    font-size: 12px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+
+  .badge-success {
+    background: #2ecc71;
+    color: white;
+  }
+
+  .badge-primary {
+    background: #3498db;
+    color: white;
+  }
+
+  .badge-warning {
+    background: #f39c12;
+    color: white;
+  }
+
+  /* EMPTY STATE */
+
+  .empty-box {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .empty-box i {
+    font-size: 45px;
+    color: #ccc;
+    margin-bottom: 10px;
+  }
+
+  /* BREADCRUMB */
+
+  .breadcrumbs {
+    background: white;
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 25px;
+  }
+
+  /* MOBILE */
+
+  @media (max-width: 768px) {
+    .order-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .order-status {
+      text-align: left;
+      margin-top: 10px;
+    }
+
+    .order-image {
+      width: 100%;
+      height: 180px;
+    }
+  }
+</style>
+
+<div class="breadcrumbs">
+  <div class="container">
+    <p>
+      <a href="{% url 'home' %}">Home</a> /
+      <strong>Order History</strong>
+    </p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-header">
+    <h3>My Orders</h3>
+
+    <p>View all your previous purchases</p>
+  </div>
+
+  <!-- FILTER -->
+
+  <div class="filter-bar">
+    <a
+      href="?filter=all"
+      class="filter-btn {% if request.GET.filter == None or request.GET.filter == 'all' %}active{% endif %}"
+    >
+      All Orders
+    </a>
+
+    <a
+      href="?filter=placed"
+      class="filter-btn {% if request.GET.filter == 'placed' %}active{% endif %}"
+    >
+      Placed
+    </a>
+
+    <a
+      href="?filter=delivered"
+      class="filter-btn {% if request.GET.filter == 'delivered' %}active{% endif %}"
+    >
+      Delivered
+    </a>
+
+    <a
+      href="?filter=pending"
+      class="filter-btn {% if request.GET.filter == 'pending' %}active{% endif %}"
+    >
+      Pending
+    </a>
+  </div>
+
+  {% for i in result %}
+
+  <div class="order-card">
+    <img src="/media/{{i.pimage}}" class="order-image" />
+
+    <div class="order-details">
+      <div class="order-title">{{i.pname}}</div>
+
+      <div class="order-meta">
+        Size : {{i.psize}} <br />
+        Quantity : {{i.qty}} <br />
+        Price : ₹{{i.rate}}
+      </div>
+    </div>
+
+    <div class="order-status">
+      {% if i.order_status == "delivered" %}
+
+      <span class="badge badge-success"> Order Delivered </span>
+
+      {% elif i.order_status == "placed" %}
+
+      <span class="badge badge-primary"> Order Placed </span>
+
+      {% else %}
+
+      <span class="badge badge-warning"> Order Pending </span>
+
+      {% endif %}
+    </div>
+  </div>
+
+  {% empty %}
+
+  <div class="empty-box">
+    <i class="fa fa-shopping-bag"></i>
+
+    <h4>No Orders Found</h4>
+
+    <p>You haven't placed any orders yet.</p>
+  </div>
+
+  {% endfor %}
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (urlParams.get("payment_success") === "true") {
+      alert("Payment successful!");
+
+      localStorage.removeItem("shoppingCart");
+
+      var cartCountAvailable = document.getElementById("cartCount");
+      var cartCountGuest = document.getElementById("cartCountGuest");
+
+      if (cartCountAvailable) cartCountAvailable.textContent = "0";
+      if (cartCountGuest) cartCountGuest.textContent = "0";
+
+      window.dispatchEvent(new Event("storage"));
+    }
+  });
+</script>
+
+{% include 'footer.html' %}

@@ -1,0 +1,181 @@
+{% load static %} {% block content %} {% include 'admin/menu.html' %}
+
+<style>
+  .edit-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    margin-bottom: 60px;
+  }
+
+  .edit-card {
+    width: 650px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    padding: 30px;
+  }
+
+  .edit-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    text-align: center;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .form-control {
+    border-radius: 8px;
+    height: 42px;
+  }
+
+  textarea.form-control {
+    height: 90px;
+    resize: none;
+  }
+
+  .image-preview {
+    width: 110px;
+    height: 110px;
+    border-radius: 10px;
+    object-fit: cover;
+    margin-bottom: 10px;
+    border: 1px solid #eee;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    background: #4caf50;
+    border: none;
+    color: white;
+    margin-top: 10px;
+  }
+
+  .btn-submit:hover {
+    background: #3e8e41;
+  }
+</style>
+
+<div class="edit-wrapper">
+  <div class="edit-card">
+    <div class="edit-title">Edit Product</div>
+
+    <h5 style="color: red; text-align: center">{{status}}</h5>
+
+    <form
+      method="post"
+      action="{% url 'edittproduct' id=result.id %}"
+      enctype="multipart/form-data"
+    >
+      {% csrf_token %}
+
+      <!-- CATEGORY -->
+
+      <div class="form-group">
+        <label>Product Category</label>
+        <select required class="form-control" name="product_category">
+          <option value="{{result.product_category}}">
+            {{result.product_category}}
+          </option>
+          <option value="Women">Women</option>
+          <option value="Men">Men</option>
+        </select>
+      </div>
+
+      <!-- ITEM NAME -->
+
+      <div class="form-group">
+        <label>Item Name</label>
+        <input
+          type="text"
+          value="{{result.item_name}}"
+          class="form-control"
+          name="item_name"
+          required
+        />
+      </div>
+
+      <!-- PRICE -->
+
+      <div class="form-group">
+        <label>Price</label>
+        <input
+          type="number"
+          value="{{result.rate}}"
+          min="1"
+          class="form-control"
+          name="rate"
+          required
+        />
+      </div>
+
+      <!-- DESCRIPTION -->
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea class="form-control" name="description" required>
+{{result.description}}</textarea
+        >
+      </div>
+
+      <!-- IMAGE -->
+
+      <div class="form-group">
+        <label>Product Image</label><br />
+
+        <img src="/media/{{result.image}}" class="image-preview" />
+
+        <input type="file" name="image" class="form-control" />
+      </div>
+
+      <!-- QUANTITY -->
+
+      <div class="form-group">
+        <label>Stock Quantity</label>
+        <input
+          type="number"
+          value="{{result.qty}}"
+          min="1"
+          class="form-control"
+          name="qty"
+          required
+        />
+      </div>
+
+      <!-- SIZE -->
+
+      <div class="form-group">
+        <label>Size</label>
+        <select required class="form-control" name="size">
+          <option value="{{result.size}}">{{result.size}}</option>
+
+          {% for i in res %}
+          <option value="{{i.size}}">{{i.size}}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn-submit">Update Product</button>
+    </form>
+  </div>
+</div>
+
+<footer class="footer"></footer>
+
+<script src="{% static 'admin/vendors/js/vendor.bundle.base.js' %}"></script>
+<script src="{% static 'admin/js/off-canvas.js' %}"></script>
+<script src="{% static 'admin/js/hoverable-collapse.js' %}"></script>
+<script src="{% static 'admin/js/misc.js' %}"></script>
+
+{% endblock %}

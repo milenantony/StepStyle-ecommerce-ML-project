@@ -1,0 +1,502 @@
+{% load static %} {% include 'header.html' %}
+
+<style>
+  .product-page {
+    padding: 60px 0;
+    background: #f6f7fb;
+  }
+
+  .product-card {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .product-image img {
+    width: 100%;
+    height: 420px;
+    object-fit: contain;
+  }
+
+  .product-title {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .product-price {
+    font-size: 28px;
+    color: #27ae60;
+    font-weight: 600;
+    margin-bottom: 15px;
+  }
+
+  .product-desc {
+    color: #555;
+    margin-bottom: 20px;
+  }
+
+  .size-tag {
+    background: #eee;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  /* SECURITY BADGE */
+
+  .security-badge {
+    margin-top: 20px;
+    padding: 12px;
+    background: #ecf9f1;
+    border-left: 4px solid #27ae60;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #2c3e50;
+  }
+
+  /* BUTTONS */
+
+  .action-buttons {
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+  }
+
+  .action-buttons button {
+    flex: 1;
+  }
+
+  /* PAYMENT */
+
+  .payment-card {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    margin-top: 40px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .buy-btn {
+    width: 100%;
+    margin-top: 25px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .qty-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: #e9ecef;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .qty-btn:hover {
+    background: #d6d8db;
+  }
+
+  .qty-value {
+    width: 50px;
+    height: 36px;
+    text-align: center;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-weight: 600;
+    background: white;
+  }
+  .input-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .card-icons i {
+    font-size: 26px;
+    margin-right: 10px;
+    color: #db9f9f;
+  }
+
+  .checkout-input {
+    height: 44px;
+    border-radius: 6px;
+  }
+</style>
+
+<div class="breadcrumbs">
+  <div class="container">
+    <div class="row">
+      <div class="col">
+        <p class="bread">
+          <span><a href="{% url 'home' %}">Home</a></span> /
+          <span>Product Details</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="product-page">
+  <div class="container">
+    <div class="product-card">
+      <div class="row">
+        <!-- IMAGE -->
+
+        <div class="col-md-6 product-image">
+          <img src="/media/{{result.image}}" class="img-fluid" />
+        </div>
+
+        <!-- PRODUCT INFO -->
+
+        <div class="col-md-6">
+          <h2 class="product-title">{{result.item_name}}</h2>
+          {% if status %}
+          <div
+            class="alert {% if 'SQL' in status %} alert-danger {% elif 'Invalid' in status %} alert-warning {% else %} alert-success {% endif %}"
+            style="margin-top: 15px"
+          >
+            {{status}}
+          </div>
+
+          <script>
+            alert("{{status}}");
+          </script>
+
+          {% endif %}
+
+          <div class="product-price">
+            ₹<span id="displayPrice">{{result.rate}}</span>.00
+          </div>
+
+          <p class="product-desc">{{result.description}}</p>
+
+          <p>
+            <b>Size :</b>
+            <span class="size-tag">{{result.size}}</span>
+          </p>
+
+          <p style="margin-top: 8px">
+            <b>Stock :</b>
+
+            {% if result.qty|add:0 <= 0 %}
+
+            <span style="color: #e74c3c; font-weight: 600"> Out of Stock </span>
+
+            {% elif result.qty|add:0 <= 5 %}
+
+            <span style="color: #f39c12; font-weight: 600">
+              Only {{result.qty}} left in stock
+            </span>
+
+            {% else %}
+
+            <span style="color: #27ae60; font-weight: 600">
+              In Stock ({{result.qty}})
+            </span>
+
+            {% endif %}
+          </p>
+          {% if result.qty|add:0 <= 5 and result.qty|add:0 > 0 %}
+
+          <div
+            style="
+              background: #fff3cd;
+              border-left: 4px solid #f39c12;
+              padding: 10px;
+              margin-top: 10px;
+              border-radius: 5px;
+              font-size: 14px;
+            "
+          >
+            ⚠ Hurry! Only {{result.qty}} left in stock.
+          </div>
+
+          {% endif %}
+
+          <div class="security-badge">
+            🛡 <b>AI Security Protection Active</b><br />
+            SQL Injection Detection & Input Validation Enabled
+          </div>
+
+          {% if request.session.uid %}
+
+          <div style="margin-top: 20px">
+            <label style="font-weight: 600; margin-bottom: 6px; display: block"
+              >Quantity</label
+            >
+
+            <div class="qty-control">
+              <button type="button" class="qty-btn" onclick="changeQty(-1)">
+                −
+              </button>
+
+              <input
+                type="text"
+                id="quantity"
+                class="qty-value"
+                value="1"
+                readonly
+              />
+
+              <button type="button" class="qty-btn" onclick="changeQty(1)">
+                +
+              </button>
+            </div>
+
+            <input type="hidden" id="calc_price" value="{{result.rate}}" />
+            <input type="hidden" id="max_qty" value="{{result.qty}}" />
+          </div>
+
+          <div class="action-buttons">
+            {% if result.qty|add:0 <= 0 %}
+
+            <button class="btn btn-secondary" disabled>Out of Stock</button>
+
+            <button class="btn btn-secondary" disabled>Cannot Buy</button>
+
+            {% else %}
+
+            <button onclick="addToCart()" class="btn btn-success">
+              <i class="fa fa-shopping-cart"></i> Add to Cart
+            </button>
+
+            <button onclick="scrollPayment()" class="btn btn-primary">
+              <i class="fa fa-credit-card"></i> Buy Now
+            </button>
+
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if request.session.uid %}
+
+    <form id="payment-form" method="POST" action="addpay">
+      {% csrf_token %}
+
+      <input type="hidden" name="pid" value="{{result.id}}" />
+      <input type="hidden" name="rate" value="{{result.rate}}" />
+      <input type="hidden" id="hidden_quantity" name="quantity" value="1" />
+
+      <div id="payment-section" class="payment-card">
+        <h3 class="text-center">Biling Details</h3>
+
+        <div class="card-icons mb-3">
+          <i class="fa fa-cc-visa"></i>
+          <i class="fa fa-cc-mastercard"></i>
+          <i class="fa fa-cc-amex"></i>
+          <i class="fa fa-cc-discover"></i>
+        </div>
+
+        <div class="row">
+          <div class="col-md-12">
+            <label class="input-label">Card Holder Name</label>
+            <input
+              type="text"
+              name="cardname"
+              class="form-control checkout-input"
+              required
+            />
+          </div>
+
+          <div class="col-md-12 mt-3">
+            <label class="input-label">Card Number</label>
+            <input
+              type="text"
+              name="cardnumber"
+              class="form-control checkout-input"
+              maxlength="14"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mt-3">
+            <label class="input-label">Year</label>
+            <input
+              type="text"
+              name="cardyear"
+              class="form-control checkout-input"
+              placeholder="YYYY"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mt-3">
+            <label class="input-label">Month</label>
+            <input
+              type="text"
+              name="cardmonth"
+              class="form-control checkout-input"
+              placeholder="MM"
+              required
+            />
+          </div>
+
+          <div class="col-md-4 mt-3">
+            <label class="input-label">CVV</label>
+            <input
+              type="password"
+              name="cvv"
+              class="form-control checkout-input"
+              required
+            />
+          </div>
+
+          <div class="col-md-12 mt-4">
+            <label class="input-label">Card Type</label>
+
+            <br />
+
+            <label style="margin-right: 20px">
+              <input type="radio" name="optradio" value="Credit" required />
+              Credit
+            </label>
+
+            <label>
+              <input type="radio" name="optradio" value="Debit" /> Debit
+            </label>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onclick="submitPay()"
+          class="btn btn-danger buy-btn"
+        >
+          <i class="fa fa-credit-card"></i>
+          Complete Payment
+        </button>
+      </div>
+    </form>
+
+    {% else %}
+
+    <div class="alert alert-info mt-4">
+      <h4>Login Required</h4>
+
+      <p>
+        Please <a href="{% url 'login' %}">login</a> to purchase this product.
+      </p>
+    </div>
+
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  /* UPDATE PRICE */
+
+  function updatePrice() {
+    var qty = document.getElementById("quantity").value;
+    var price = document.getElementById("calc_price").value;
+
+    document.getElementById("displayPrice").innerHTML = qty * price;
+  }
+
+  /* SCROLL TO PAYMENT */
+
+  function scrollPayment() {
+    document.getElementById("payment-section").scrollIntoView({
+      behavior: "smooth",
+    });
+  }
+
+  /* SUBMIT PAYMENT */
+
+  function submitPay() {
+    var qty = document.getElementById("quantity").value;
+
+    document.getElementById("hidden_quantity").value = qty;
+
+    document.getElementById("payment-form").submit();
+  }
+
+  /* ADD TO CART */
+
+  function addToCart() {
+    var max = document.getElementById("max_qty").value;
+    if (parseInt(max) <= 0) {
+      alert("Product is out of stock");
+      return;
+    }
+
+    var id = "{{result.id}}";
+    var name = "{{result.item_name}}";
+    var price = "{{result.rate}}";
+    var img = "{{result.image}}";
+    var qty = document.getElementById("quantity").value;
+
+    var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+    var existing = cart.find((item) => item.id == id);
+
+    if (existing) {
+      existing.quantity += parseInt(qty);
+    } else {
+      cart.push({
+        id: id,
+        name: name,
+        price: price,
+        image: img,
+        quantity: parseInt(qty),
+      });
+    }
+
+    localStorage.setItem("shoppingCart", JSON.stringify(cart));
+
+    alert("Product added to cart");
+
+    updateCartCount();
+  }
+
+  /* UPDATE CART COUNT */
+
+  function updateCartCount() {
+    var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+    var total = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    var cartCount = document.getElementById("cartCount");
+    var cartCountGuest = document.getElementById("cartCountGuest");
+
+    if (cartCount) {
+      cartCount.textContent = total;
+    }
+
+    if (cartCountGuest) {
+      cartCountGuest.textContent = total;
+    }
+  }
+
+  function changeQty(change) {
+    var qtyInput = document.getElementById("quantity");
+    var max = document.getElementById("max_qty").value;
+
+    var qty = parseInt(qtyInput.value);
+
+    qty = qty + change;
+
+    if (qty < 1) qty = 1;
+    if (qty > max) qty = max;
+
+    qtyInput.value = qty;
+
+    updatePrice();
+  }
+</script>
+
+{% include 'footer.html' %}

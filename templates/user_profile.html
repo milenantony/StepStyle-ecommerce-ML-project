@@ -1,0 +1,92 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="breadcrumbs">
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <p class="bread"><span><a href="{% url 'home' %}">Home</a></span> / <span>User Profile</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="colorlib-contact">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="contact-wrap"
+                    style="border: 1px solid #e0e0e0; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); background: white;">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div
+                            style="width: 80px; height: 80px; background: #88c8bc; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fa fa-user" style="font-size: 40px; color: white;"></i>
+                        </div>
+                        <h3 style="margin-bottom: 5px;">My Profile</h3>
+                        <p style="color: #666;">Manage your account details</p>
+                    </div>
+
+                    {% if status %}
+                    <div class="alert alert-success" style="border-radius: 8px; text-align: center;">
+                        <i class="fa fa-check-circle"></i> {{ status }}
+                    </div>
+                    {% endif %}
+
+                    <form action="{% url 'update_profile' %}" method="POST" class="contact-form">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="name" style="font-weight: 500; color: #333;"><i
+                                            class="fa fa-user-circle-o" style="margin-right: 5px; color: #88c8bc;"></i>
+                                        Name</label>
+                                    <input type="text" name="name" id="name" class="form-control"
+                                        value="{{ user.name }}" required style="border-radius: 5px; height: 45px;">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="email" style="font-weight: 500; color: #333;"><i
+                                            class="fa fa-envelope-o" style="margin-right: 5px; color: #88c8bc;"></i>
+                                        Email</label>
+                                    <input type="email" name="email" id="email" class="form-control"
+                                        value="{{ user.email }}" required style="border-radius: 5px; height: 45px;">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="phone_number" style="font-weight: 500; color: #333;"><i
+                                            class="fa fa-phone" style="margin-right: 5px; color: #88c8bc;"></i> Phone
+                                        Number</label>
+                                    <input type="text" name="phone_number" id="phone_number" class="form-control"
+                                        value="{{ user.phone_number }}" required
+                                        style="border-radius: 5px; height: 45px;">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="password" style="font-weight: 500; color: #333;"><i class="fa fa-lock"
+                                            style="margin-right: 5px; color: #88c8bc;"></i> Password</label>
+                                    <input type="text" name="password" id="password" class="form-control"
+                                        value="{{ user.password }}" required style="border-radius: 5px; height: 45px;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row" style="margin-top: 20px;">
+                            <div class="col-md-12 text-center">
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-primary"
+                                        style="padding: 12px 30px; font-size: 16px; border-radius: 30px; min-width: 180px;">
+                                        <i class="fa fa-save"></i> Update Profile
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'footer.html' %}

@@ -1,0 +1,335 @@
+{% load static %} {% block content %} {% include 'admin/menu.html' %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  /* PAGE */
+
+  .security-wrapper {
+    padding: 30px;
+    background: #f6f7fb;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #222;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: #777;
+    margin-top: 3px;
+  }
+
+  .back-btn a {
+    background: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    color: #333;
+    font-weight: 500;
+  }
+
+  /* ANALYTICS PANEL */
+
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .analytics-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    text-align: center;
+  }
+
+  .analytics-number {
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .analytics-label {
+    font-size: 13px;
+    color: #777;
+  }
+
+  /* CHART CARD */
+
+  .chart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  /* FIX CHART SIZE */
+
+  .chart-container {
+    width: 100%;
+    max-width: 500px;
+    height: 280px;
+    margin: auto;
+  }
+
+  /* ALERT CARDS */
+
+  .alert-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ALERT CARD */
+
+  .alert-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-radius: 12px;
+    padding: 18px 22px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  /* USER */
+
+  .user-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 22%;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ff4d4f;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .user-name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .user-email {
+    font-size: 12px;
+    color: #888;
+  }
+
+  /* ATTACK INPUT */
+
+  .attack-box {
+    width: 28%;
+  }
+
+  .attack-title {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 4px;
+  }
+
+  .code {
+    font-family: monospace;
+    background: #f5f6fa;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #d63384;
+    display: inline-block;
+    max-width: 240px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* TYPE */
+
+  .type-box {
+    width: 15%;
+    text-align: center;
+  }
+
+  .badge-login {
+    background: #fff3cd;
+    color: #856404;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .badge-payment {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  /* IP */
+
+  .ip-box {
+    width: 15%;
+    text-align: center;
+    font-size: 13px;
+    color: #444;
+  }
+
+  /* TIME */
+
+  .time-box {
+    width: 15%;
+    text-align: center;
+    font-size: 13px;
+    color: #666;
+  }
+</style>
+
+<div class="security-wrapper">
+  <!-- HEADER -->
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Security Monitoring</div>
+
+      <div class="page-subtitle">SQL Injection Detection Logs</div>
+    </div>
+
+    <div class="back-btn">
+      <a href="javascript:history.back()">← Previous Page</a>
+    </div>
+  </div>
+
+  <!-- ANALYTICS -->
+
+  <div class="analytics-grid">
+    <div class="analytics-card">
+      <div class="analytics-number">{{total_attacks}}</div>
+      <div class="analytics-label">Total SQL Attacks</div>
+    </div>
+
+    <div class="analytics-card">
+      <div class="analytics-number">{{login_count}}</div>
+      <div class="analytics-label">Login Attacks</div>
+    </div>
+
+    <div class="analytics-card">
+      <div class="analytics-number">{{payment_count}}</div>
+      <div class="analytics-label">Payment Attacks</div>
+    </div>
+
+    <div class="analytics-card">
+      <div class="analytics-number">{{blocked_users}}</div>
+      <div class="analytics-label">Blocked Users</div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+
+  <div class="chart-card">
+    <h4 style="margin-bottom: 15px">Attack Distribution</h4>
+
+    <div class="chart-container">
+      <canvas id="attackChart"></canvas>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+
+  <div class="alert-container">
+    {% for i in result %}
+
+    <div class="alert-card">
+      <div class="user-box">
+        <div class="avatar">{{i.user_name|first|upper}}</div>
+
+        <div class="user-info">
+          <div class="user-name">{{i.user_name}}</div>
+          <div class="user-email">{{i.user_email}}</div>
+        </div>
+      </div>
+
+      <div class="attack-box">
+        <div class="attack-title">Attack Input</div>
+
+        <span class="code">{{i.attempted_input}}</span>
+      </div>
+
+      <div class="type-box">
+        {% if i.type == "Login Attack" %}
+
+        <span class="badge-login">Login Attack</span>
+
+        {% else %}
+
+        <span class="badge-payment">Payment Attack</span>
+
+        {% endif %}
+      </div>
+
+      <div class="ip-box">{{i.ip}}</div>
+
+      <div class="time-box">{{i.timestamp}}</div>
+    </div>
+
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+
+  const ctx = document.getElementById('attackChart');
+
+  new Chart(ctx,{
+
+  type:'doughnut',
+
+  data:{
+  labels:['Login Attacks','Payment Attacks'],
+  datasets:[{
+  data:[{{login_count}},{{payment_count}}],
+  backgroundColor:['#ffc107','#ff4d4f']
+  }]
+  },
+
+  options:{
+  responsive:true,
+  maintainAspectRatio:false
+  }
+
+  });
+</script>
+
+<script src="{% static 'admin/vendors/js/vendor.bundle.base.js' %}"></script>
+<script src="{% static 'admin/js/off-canvas.js' %}"></script>
+<script src="{% static 'admin/js/hoverable-collapse.js' %}"></script>
+<script src="{% static 'admin/js/misc.js' %}"></script>
+
+{% endblock %}

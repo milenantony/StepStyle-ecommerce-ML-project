@@ -1,0 +1,168 @@
+{% load static %}
+<!DOCTYPE HTML>
+<html>
+
+<head>
+	<title>StepStyle : Step Into Style. Shop With Confidence</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=Rokkitt:100,300,400,700" rel="stylesheet">
+
+	<!-- Animate.css -->
+	<link rel="stylesheet" href="{% static 'css/animate.css' %}">
+	<!-- Icomoon Icon Fonts-->
+	<link rel="stylesheet" href="{% static 'css/icomoon.css' %}">
+	<!-- Ion Icon Fonts-->
+	<link rel="stylesheet" href="{% static 'css/ionicons.min.css' %}">
+	<!-- Bootstrap  -->
+	<link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+
+	<!-- Magnific Popup -->
+	<link rel="stylesheet" href="{% static 'css/magnific-popup.css' %}">
+
+	<!-- Flexslider  -->
+	<link rel="stylesheet" href="{% static 'css/flexslider.css' %}">
+
+	<!-- Owl Carousel -->
+	<link rel="stylesheet" href="{% static 'css/owl.carousel.min.css' %}">
+	<link rel="stylesheet" href="{% static 'css/owl.theme.default.min.css' %}">
+
+	<!-- Date Picker -->
+	<link rel="stylesheet" href="{% static 'css/bootstrap-datepicker.css' %}">
+	<!-- Flaticons  -->
+	<link rel="stylesheet" href="{% static 'fonts/flaticon/font/flaticon.css' %}">
+
+	<!-- Theme style  -->
+	<link rel="stylesheet" href="{% static 'css/style.css' %}">
+	<link rel="icon" href="{% static 'images/favicon.png' %}" type="image/png">
+	<!-- Font Awesome -->
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+
+	<style>
+		body,
+		html {
+			overflow-x: auto !important;
+		}
+
+		.logo i{
+		margin-right:8px;
+		}
+
+		.nav-menu{
+		display:flex;
+		gap:25px;
+		list-style:none;
+		margin:0;
+		padding:0;
+		}
+		.logo a{
+		font-size:26px;
+		font-weight:700;
+		color:#222;
+		text-decoration:none;
+		}
+
+	</style>
+</head>
+
+<body>
+
+	<div class="colorlib-loader"></div>
+
+	<div id="page">
+		<nav class="colorlib-nav" role="navigation">
+			<div class="top-menu">
+				<div class="container">
+					<div class="row">
+						<div class="">
+							<div class="logo"><a href="{% url 'first' %}"><i class="fa fa-shopping-bag"></i> StepStyle</a></div>
+						</div>
+						
+					</div>
+					<div class="row">
+						<div class="col-sm-12 text-left menu-1">
+							<ul>
+								{% if request.session.uid %}
+								<li class="active"><a href="{% url 'home' %}">Home</a></li>
+								<li><a href="{% url 'men' %}">Men</a></li>
+								<li><a href="{% url 'women' %}">Women</a></li>
+								<li><a href="{% url 'cart' %}"><i class="fa fa-shopping-cart"></i> Cart <span
+											id="cartCount" class="badge badge-danger"
+											style="background-color: #dc3545; border-radius: 10px; padding: 2px 6px; font-size: 11px;">0</span></a>
+								</li>
+								<li><a href="{% url 'viewuserpayment' %}">View Orders</a></li>
+								<li><a href="{% url 'security_dashboard' %}">Security</a></li>
+								<li><a href="{% url 'security_notifications' %}">Alerts🔔</a></li>
+								<li><a href="{% url 'adduserfeedback' %}">Feedback</a></li>
+								<li><a href="{% url 'user_profile' %}">Profile</a></li>
+								<li><a href="{% url 'logout' %}">Logout</a></li>
+
+								{% else %}
+								<li class="active"><a href="{% url 'home' %}">Home</a></li>
+								<!--<li class="has-dropdown">
+									<a href="men.html">Men</a>
+									<ul class="dropdown">
+										<li><a href="product-detail.html">Product Detail</a></li>
+										<li><a href="cart.html">Shopping Cart</a></li>
+										<li><a href="checkout.html">Checkout</a></li>
+										<li><a href="order-complete.html">Order Complete</a></li>
+										<li><a href="add-to-wishlist.html">Wishlist</a></li>
+									</ul>
+								</li>-->
+								<li><a href="{% url 'men' %}">Men</a></li>
+								<li><a href="{% url 'women' %}">Women</a></li>
+								<li><a href="{% url 'cart' %}"><i class="fa fa-shopping-cart"></i> Cart <span
+											id="cartCountGuest" class="badge badge-danger"
+											style="background-color: #dc3545; border-radius: 10px; padding: 2px 6px; font-size: 11px;">0</span></a>
+								</li>
+								<li><a href="{% url 'login' %}">Login</a></li>
+								<li><a href="{% url 'register' %}">Register</a></li>
+								{% endif %}
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="sale">
+				<div class="container">
+					<div class="row">
+						<div class="col-sm-8 offset-sm-2 text-center">
+							<div class="row">
+								<div class="owl-carousel2">
+									<div class="item">
+										<div class="col">
+											<h3><a href="#">25% off (Almost) Everything! Use Code: Summer Sale</a></h3>
+										</div>
+									</div>
+									<div class="item">
+										<div class="col">
+											<h3><a href="#">Our biggest sale yet 50% off all summer shoes</a></h3>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</nav>
+		<script>
+			// Update cart count on page load
+			document.addEventListener('DOMContentLoaded', function () {
+				var cart = JSON.parse(localStorage.getItem('shoppingCart') || '[]');
+				var totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+				var cartCountElement = document.getElementById('cartCount');
+				var cartCountGuestElement = document.getElementById('cartCountGuest');
+				if (cartCountElement) {
+					cartCountElement.textContent = totalItems;
+				}
+				if (cartCountGuestElement) {
+					cartCountGuestElement.textContent = totalItems;
+				}
+			});
+		</script>
+	</div>
+	</div>

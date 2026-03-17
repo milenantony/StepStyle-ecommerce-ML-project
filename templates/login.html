@@ -1,0 +1,226 @@
+{% load static %}
+{% include 'header.html' %}
+
+
+<div class="breadcrumbs">
+	<div class="container">
+		<div class="row">
+			<div class="col">
+				<p class="bread"><span><a href="{% url 'home' %}">Home</a></span> / <span>Login</span></p>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<style>
+	.login-wrapper {
+		min-height: 80vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #f8f9fa;
+		padding: 40px 0;
+	}
+
+	.login-card {
+		background: white;
+		border-radius: 20px;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+		overflow: hidden;
+		width: 100%;
+		max-width: 450px;
+		padding: 2rem;
+		transition: transform 0.3s ease;
+	}
+
+	.login-card:hover {
+		transform: translateY(-5px);
+		box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+	}
+
+	.login-header {
+		text-align: center;
+		margin-bottom: 2rem;
+	}
+
+	.login-header h3 {
+		font-weight: 700;
+		color: #333;
+		margin-bottom: 0.5rem;
+	}
+
+	.login-header p {
+		color: #666;
+		font-size: 0.9rem;
+	}
+
+	.form-group {
+		margin-bottom: 1.5rem;
+		position: relative;
+	}
+
+	.form-control-custom {
+		width: 100%;
+		padding: 12px 15px 12px 45px;
+		/* Space for icon */
+		border: 2px solid #eef2f7;
+		border-radius: 10px;
+		font-size: 0.95rem;
+		transition: all 0.3s;
+		outline: none;
+	}
+
+	.form-control-custom:focus {
+		border-color: #C850C0;
+		box-shadow: 0 0 0 4px rgba(200, 80, 192, 0.1);
+	}
+
+	.input-icon {
+		position: absolute;
+		left: 15px;
+		top: 50%;
+		/* Center vertically based on container */
+		transform: translateY(-50%);
+		/* Adjust for exact center */
+		color: #aaa;
+		font-size: 1.1rem;
+		z-index: 10;
+		/* Ensure it's above the input */
+		pointer-events: none;
+		/* Let clicks pass through to input */
+		height: 20px;
+		/* Fixed height for consistent centering */
+		line-height: 20px;
+	}
+
+	/* Specific fix for the password icon container */
+	.password-wrapper .input-icon {
+		top: 24px;
+		/* Approximate center relative to label + input */
+		transform: none;
+	}
+
+	/* Adjust input-icon top if labels are present inside the form-group but outside the wrapper */
+	.form-group label+.input-element-wrapper .input-icon {
+		top: 50%;
+		transform: translateY(-50%);
+	}
+
+
+	.btn-gradient {
+		background: linear-gradient(45deg, #4158D0, #C850C0);
+		color: white;
+		border: none;
+		padding: 12px;
+		border-radius: 10px;
+		font-weight: 600;
+		width: 100%;
+		cursor: pointer;
+		transition: all 0.3s;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+
+	.btn-gradient:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 5px 15px rgba(65, 88, 208, 0.4);
+		color: white;
+	}
+
+	.toggle-password {
+		position: absolute;
+		right: 15px;
+		top: 50%;
+		transform: translateY(-50%);
+		cursor: pointer;
+		color: #aaa;
+		transition: color 0.3s;
+	}
+
+	.toggle-password:hover {
+		color: #C850C0;
+	}
+
+	.alert-danger-custom {
+		background-color: #fee2e2;
+		color: #dc2626;
+		padding: 10px;
+		border-radius: 8px;
+		font-size: 0.9rem;
+		text-align: center;
+		margin-bottom: 20px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+</style>
+
+<div class="login-wrapper">
+	<div class="login-card">
+		<div class="login-header">
+			<h3>Welcome Back!</h3>
+			<p>Please login to your account</p>
+		</div>
+
+		<form action="{% url 'addlogin' %}" class="contact-form" method="POST">
+			{% csrf_token %}
+
+			{% if status %}
+			<div class="alert-danger-custom">
+				<i class="fa fa-exclamation-circle mr-2"></i> {{status}}
+			</div>
+			{% endif %}
+
+			<div class="form-group">
+				<label for="email" style="font-weight: 500; color: #444; margin-bottom: 8px; display: block;">Email
+					Address</label>
+				<div style="position: relative;">
+					<i class="fa fa-envelope input-icon"></i>
+					<input type="text" id="email" name="email" required class="form-control-custom"
+						placeholder="Enter your email" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+						title="Please enter a valid email address">
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="password"
+					style="font-weight: 500; color: #444; margin-bottom: 8px; display: block;">Password</label>
+				<div style="position: relative;">
+					<i class="fa fa-lock input-icon"></i>
+					<input type="password" name="password" id="password" required class="form-control-custom"
+						placeholder="Enter your password">
+					<span onclick="togglePassword('password', 'togglePasswordIconLogin')" class="toggle-password">
+						<i id="togglePasswordIconLogin" class="fa fa-eye"></i>
+					</span>
+				</div>
+			</div>
+
+			<div class="form-group mt-4">
+				<input type="submit" name="submit" value="Sign In" class="btn-gradient">
+			</div>
+
+			<div class="text-center mt-3">
+				<p style="font-size: 0.9rem;">Don't have an account? <a href="{% url 'adduser' %}"
+						style="color: #C850C0; font-weight: 600;">Register Here</a></p>
+			</div>
+		</form>
+	</div>
+</div>
+<script>
+	function togglePassword(inputId, iconId) {
+		var passwordInput = document.getElementById(inputId);
+		var toggleIcon = document.getElementById(iconId);
+
+		if (passwordInput.type === "password") {
+			passwordInput.type = "text";
+			toggleIcon.classList.remove("fa-eye");
+			toggleIcon.classList.add("fa-eye-slash");
+		} else {
+			passwordInput.type = "password";
+			toggleIcon.classList.remove("fa-eye-slash");
+			toggleIcon.classList.add("fa-eye");
+		}
+	}
+</script>
+{% include 'footer.html' %}

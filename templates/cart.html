@@ -1,0 +1,385 @@
+{% load static %} {% include 'header.html' %}
+
+<style>
+  .cart-page {
+    padding: 60px 0;
+    background: #f5f7fb;
+  }
+
+  .cart-card {
+    background: white;
+    border-radius: 12px;
+    padding: 35px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .cart-title {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 25px;
+  }
+
+  /* TABLE */
+
+  .cart-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+  }
+
+  .cart-table td {
+    vertical-align: middle;
+  }
+
+  /* PRODUCT */
+
+  .product-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .product-info img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  /* QTY */
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qty-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: #e9ecef;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .qty-value {
+    width: 40px;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* SUMMARY */
+
+  .cart-summary {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 100px;
+  }
+
+  .summary-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 15px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .checkout-btn {
+    width: 100%;
+    padding: 12px;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 6px;
+  }
+
+  /* ACTION BUTTONS */
+
+  .cart-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+  }
+
+  .cart-actions a,
+  .cart-actions button {
+    padding: 10px 15px;
+    font-weight: 500;
+  }
+</style>
+
+<div class="cart-page">
+  <div class="container">
+    <div class="row">
+      <!-- CART ITEMS -->
+
+      <div class="col-md-8">
+        <div class="cart-card">
+          <h2 class="cart-title">Shopping Cart</h2>
+
+          <div
+            id="emptyCartMessage"
+            style="display: none"
+            class="alert alert-info"
+          >
+            Your cart is empty.
+          </div>
+
+          <div id="cartContent">
+            <div class="table-responsive">
+              <table class="table cart-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody id="cartItems"></tbody>
+              </table>
+            </div>
+
+            <div class="cart-actions">
+              <a href="{% url 'home' %}" class="btn btn-primary">
+                <i class="fa fa-arrow-left"></i> Continue Shopping
+              </a>
+
+              <button onclick="clearCart()" class="btn btn-danger">
+                <i class="fa fa-trash"></i> Clear Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY -->
+
+      <div class="col-md-4">
+        <div class="cart-summary">
+          <div class="summary-title">Cart Summary</div>
+
+          <hr />
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotal">₹0.00</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Tax (18%)</span>
+            <span id="tax">₹0.00</span>
+          </div>
+
+          <hr />
+
+          <div class="summary-row">
+            <strong>Total</strong>
+            <strong id="grandTotal">₹0.00</strong>
+          </div>
+
+          <button
+            onclick="proceedToCheckout()"
+            class="btn btn-success checkout-btn"
+          >
+            <i class="fa fa-credit-card"></i> Proceed to Payment
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function loadCart() {
+    var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+    var cartItems = document.getElementById("cartItems");
+    var empty = document.getElementById("emptyCartMessage");
+    var content = document.getElementById("cartContent");
+
+    if (cart.length === 0) {
+      empty.style.display = "block";
+      content.style.display = "none";
+      updateCartCount();
+      return;
+    }
+
+    empty.style.display = "none";
+    content.style.display = "block";
+
+    var html = "";
+    var subtotal = 0;
+
+    cart.forEach(function (item, index) {
+      var total = item.price * item.quantity;
+      subtotal += total;
+
+      var stockText = "";
+
+      if (item.stock === 0) {
+        stockText =
+          '<span style="color:red;font-weight:600;">Out of Stock</span>';
+      } else if (item.stock <= 5) {
+        stockText =
+          '<span style="color:#ff9800;font-weight:600;">Low Stock (' +
+          item.stock +
+          ")</span>";
+      } else {
+        stockText =
+          '<span style="color:#28a745;">In Stock (' + item.stock + ")</span>";
+      }
+
+      var disablePlus = item.quantity >= item.stock ? "disabled" : "";
+
+      html += `
+
+                <tr>
+
+                <td>
+
+                <div class="product-info">
+
+                <img src="/media/${item.image}">
+
+                <div>
+
+                <strong>${decodeURIComponent(item.name)}</strong>
+
+                <br>
+
+
+                </div>
+
+                </div>
+
+                </td>
+
+                <td>₹${parseFloat(item.price).toFixed(2)}</td>
+
+                <td>
+
+                <div class="qty-control">
+
+                <button class="qty-btn" onclick="updateQuantity(${index},-1)">-</button>
+
+                <span class="qty-value">${item.quantity}</span>
+
+                <button class="qty-btn" ${disablePlus} onclick="updateQuantity(${index},1)">+</button>
+
+                </div>
+
+                </td>
+
+                <td>₹${total.toFixed(2)}</td>
+
+                <td>
+
+                <button onclick="removeFromCart(${index})" class="btn btn-danger btn-sm">
+
+                <i class="fa fa-trash"></i>
+
+                </button>
+
+                </td>
+
+                </tr>
+
+                `;
+    });
+
+    cartItems.innerHTML = html;
+
+    var tax = subtotal * 0.18;
+    var total = subtotal + tax;
+
+    document.getElementById("subtotal").textContent = "₹" + subtotal.toFixed(2);
+    document.getElementById("tax").textContent = "₹" + tax.toFixed(2);
+    document.getElementById("grandTotal").textContent = "₹" + total.toFixed(2);
+
+    updateCartCount();
+  }
+
+  function updateQuantity(index, change) {
+    var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+    var item = cart[index];
+
+    var newQty = item.quantity + change;
+
+    if (newQty < 1) {
+      newQty = 1;
+    }
+
+    if (item.stock && newQty > item.stock) {
+      alert("Only " + item.stock + " items available in stock");
+
+      return;
+    }
+
+    item.quantity = newQty;
+
+    localStorage.setItem("shoppingCart", JSON.stringify(cart));
+
+    loadCart();
+  }
+
+  function removeFromCart(index) {
+    if (confirm("Remove item from cart?")) {
+      var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+      cart.splice(index, 1);
+
+      localStorage.setItem("shoppingCart", JSON.stringify(cart));
+
+      loadCart();
+    }
+  }
+
+  function clearCart() {
+    if (confirm("Clear entire cart?")) {
+      localStorage.removeItem("shoppingCart");
+
+      loadCart();
+    }
+  }
+
+  function updateCartCount() {
+    var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+    var total = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    var cartCount = document.getElementById("cartCount");
+    var cartCountGuest = document.getElementById("cartCountGuest");
+
+    if (cartCount) cartCount.textContent = total;
+    if (cartCountGuest) cartCountGuest.textContent = total;
+  }
+
+  function proceedToCheckout() {
+    var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+    if (cart.length === 0) {
+      alert("Your cart is empty!");
+
+      return;
+    }
+
+    window.location.href = "/checkout";
+  }
+
+  document.addEventListener("DOMContentLoaded", loadCart);
+</script>
+
+<!--                 <small>${stockText}</small>
+ -->
+
+{% include 'footer.html' %}

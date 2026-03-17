@@ -1,0 +1,222 @@
+{% load static %} {% block content %} {% include 'admin/menu.html' %}
+
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap");
+
+  .content-wrapper {
+    background: #f8f9fa !important;
+  }
+
+  .dashboard-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    min-height: 160px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .dashboard-card .card-body {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    z-index: 2;
+    position: relative;
+  }
+
+  .card-icon-bg {
+    position: absolute;
+    right: -20px;
+    bottom: -20px;
+    font-size: 100px;
+    opacity: 0.2;
+    transform: rotate(-15deg);
+    z-index: 1;
+    transition: all 0.3s ease;
+  }
+
+  .dashboard-card:hover .card-icon-bg {
+    transform: rotate(0deg) scale(1.1);
+    opacity: 0.3;
+  }
+
+  .dashboard-card h3 {
+    font-family: "Poppins", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #fff;
+  }
+
+  .dashboard-card p {
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .stretch-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+
+  /* Gradients */
+
+  .bg-gradient-purple {
+    background: linear-gradient(45deg, #4158d0 0%, #c850c0 46%, #ffcc70 100%);
+  }
+
+  .bg-gradient-blue {
+    background: linear-gradient(160deg, #0093e9 0%, #80d0c7 100%);
+  }
+
+  .bg-gradient-orange {
+    background: linear-gradient(62deg, #fbab7e 0%, #f7ce68 100%);
+  }
+
+  .bg-gradient-green {
+    background: linear-gradient(135deg, #81fbb8 10%, #28c76f 100%);
+  }
+
+  .bg-gradient-red {
+    background: linear-gradient(135deg, #ff9d6c 0%, #bb4e75 100%);
+  }
+
+  .bg-gradient-dark {
+    background: linear-gradient(to top, #09203f 0%, #537895 100%);
+  }
+
+  .bg-gradient-security {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+</style>
+
+<div class="page-header mb-4">
+  <h3
+    class="page-title"
+    style="
+      font-family: &quot;Poppins&quot;, sans-serif;
+      font-weight: 600;
+      color: #333;
+    "
+  >
+    <span
+      class="page-title-icon bg-gradient-primary text-white me-2"
+      style="
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(182, 109, 255, 0.4);
+      "
+    >
+      <i class="mdi mdi-view-dashboard"></i>
+    </span>
+    Admin Dashboard
+  </h3>
+</div>
+
+<div class="row">
+  <!-- Add Product -->
+  <div class="col-md-4 stretch-card grid-margin">
+    <div class="card dashboard-card bg-gradient-purple">
+      <a href="{% url 'addproduct' %}" class="stretch-link"></a>
+      <div class="card-body">
+        <h3>Add Product</h3>
+        <p>Add new inventory items</p>
+      </div>
+      <i class="mdi mdi-plus-circle card-icon-bg text-white"></i>
+    </div>
+  </div>
+
+  <!-- View Products -->
+  <div class="col-md-4 stretch-card grid-margin">
+    <div class="card dashboard-card bg-gradient-blue">
+      <a href="{% url 'viewproductss' %}" class="stretch-link"></a>
+      <div class="card-body">
+        <h3>View Products</h3>
+        <p>Manage existing products</p>
+      </div>
+      <i class="mdi mdi-shoe-print card-icon-bg text-white"></i>
+    </div>
+  </div>
+
+  <!-- Manage Orders -->
+  <div class="col-md-4 stretch-card grid-margin">
+    <div class="card dashboard-card bg-gradient-green">
+      <a href="{% url 'viewadminpayment' %}" class="stretch-link"></a>
+      <div class="card-body">
+        <h3>Manage Orders</h3>
+        <p>View Order history</p>
+      </div>
+      <i class="mdi mdi-cash-multiple card-icon-bg text-white"></i>
+    </div>
+  </div>
+
+  <!-- Customers -->
+  <div class="col-md-4 stretch-card grid-margin">
+    <div class="card dashboard-card bg-gradient-orange">
+      <a href="{% url 'viewusers' %}" class="stretch-link"></a>
+      <div class="card-body">
+        <h3>Customers</h3>
+        <p>Manage user accounts</p>
+      </div>
+      <i class="mdi mdi-account-group card-icon-bg text-white"></i>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <div class="col-md-4 stretch-card grid-margin">
+    <div class="card dashboard-card bg-gradient-dark">
+      <a href="{% url 'viewadminfeedback' %}" class="stretch-link"></a>
+      <div class="card-body">
+        <h3>Feedback</h3>
+        <p>Customer reviews & messages</p>
+      </div>
+      <i class="mdi mdi-message-text card-icon-bg text-white"></i>
+    </div>
+  </div>
+
+  <!-- Security Logs -->
+  <div class="col-md-4 stretch-card grid-margin">
+    <div class="card dashboard-card bg-gradient-red">
+      <a
+        href="{% url 'view_sql_injection_attempts' %}"
+        class="stretch-link"
+      ></a>
+      <div class="card-body">
+        <h3>Security Logs</h3>
+        <p>Monitor SQL injection attempts</p>
+      </div>
+      <i class="mdi mdi-shield-alert card-icon-bg text-white"></i>
+    </div>
+  </div>
+
+  <!-- NEW: Security Analytics -->
+  <div class="col-md-4 stretch-card grid-margin">
+    <div class="card dashboard-card bg-gradient-security">
+      <a href="{% url 'attack_analytics' %}" class="stretch-link"></a>
+      <div class="card-body">
+        <h3>Security Analytics</h3>
+        <p>Attack statistics & charts</p>
+      </div>
+      <i class="mdi mdi-chart-bar card-icon-bg text-white"></i>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'admin/vendors/js/vendor.bundle.base.js' %}"></script>
+<script src="{% static 'admin/js/off-canvas.js' %}"></script>
+<script src="{% static 'admin/js/hoverable-collapse.js' %}"></script>
+<script src="{% static 'admin/js/misc.js' %}"></script>
+
+{% endblock %}

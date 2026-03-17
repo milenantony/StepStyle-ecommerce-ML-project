@@ -1,0 +1,298 @@
+{% load static %} {% include 'header.html' %}
+
+<style>
+  .checkout-page {
+    padding: 60px 0;
+    background: #f5f7fb;
+  }
+
+  /* CARD */
+
+  .checkout-card {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    margin-bottom: 25px;
+  }
+
+  .checkout-title {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 25px;
+  }
+
+  /* FORM */
+
+  .input-label {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .checkout-input {
+    height: 44px;
+    border-radius: 6px;
+  }
+
+  /* SUMMARY */
+
+  .order-summary {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 100px;
+  }
+
+  .summary-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 15px;
+  }
+
+  /* CARD ICONS */
+
+  .card-icons i {
+    font-size: 26px;
+    margin-right: 10px;
+    color: #db9f9f;
+  }
+
+  /* SECURITY BADGE */
+
+  .security-badge {
+    background: #ecf9f1;
+    border-left: 4px solid #27ae60;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  /* BUTTON */
+
+  .pay-btn {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 6px;
+  }
+</style>
+
+<div class="checkout-page">
+  <div class="container">
+    <h2 class="checkout-title">Checkout</h2>
+
+    <div class="row">
+      <!-- PAYMENT FORM -->
+
+      <div class="col-lg-8">
+        <div class="checkout-card">
+          <h4 class="text-center">Billing Details</h4>
+
+          <div class="card-icons mb-3">
+            <i class="fa fa-cc-visa"></i>
+            <i class="fa fa-cc-mastercard"></i>
+            <i class="fa fa-cc-amex"></i>
+          </div>
+
+          <h3 style="color: red; font-weight: bold">{{status}}</h3>
+
+          {% if status %}
+          <script>
+            alert("{{status}}");
+          </script>
+          {% endif %}
+
+          <form
+            method="POST"
+            action="{% url 'checkout_payment' %}"
+            id="checkoutForm"
+          >
+            {% csrf_token %}
+
+            <div class="row">
+              <div class="col-md-6">
+                <label class="input-label">Card Holder Name</label>
+
+                <input
+                  type="text"
+                  name="cardname"
+                  class="form-control checkout-input"
+                  placeholder="John Doe"
+                  required
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="input-label">Card Number</label>
+
+                <input
+                  type="text"
+                  name="cardnumber"
+                  class="form-control checkout-input"
+                  placeholder="1234 5678 9012 3456"
+                  maxlength="14"
+                  required
+                />
+              </div>
+
+              <div class="col-md-4 mt-3">
+                <label class="input-label">Expiry Year</label>
+
+                <input
+                  type="text"
+                  name="cardyear"
+                  class="form-control checkout-input"
+                  placeholder="YYYY"
+                  maxlength="4"
+                  required
+                />
+              </div>
+
+              <div class="col-md-4 mt-3">
+                <label class="input-label">Expiry Month</label>
+
+                <input
+                  type="text"
+                  name="cardmonth"
+                  class="form-control checkout-input"
+                  placeholder="MM"
+                  maxlength="2"
+                  required
+                />
+              </div>
+
+              <div class="col-md-4 mt-3">
+                <label class="input-label">CVV</label>
+
+                <input
+                  type="password"
+                  name="cvv"
+                  class="form-control checkout-input"
+                  placeholder="123"
+                  maxlength="3"
+                  required
+                />
+              </div>
+
+              <div class="col-md-12 mt-4">
+                <label class="input-label">Card Type</label>
+
+                <br />
+
+                <label style="margin-right: 20px">
+                  <input type="radio" value="Credit" name="optradio" required />
+                  Credit
+                </label>
+
+                <label>
+                  <input type="radio" value="Debit" name="optradio" /> Debit
+                </label>
+              </div>
+            </div>
+
+            <!-- CART DATA -->
+
+            <input type="hidden" id="cartData" name="cartData" />
+
+            <div class="security-badge">
+              🛡 AI Security Protection Active<br />
+              SQL Injection Detection & Input Validation Enabled
+            </div>
+
+            <div class="mt-4">
+              <button type="submit" class="btn btn-success pay-btn">
+                <i class="fa fa-credit-card"></i>
+                Complete Payment
+              </button>
+
+              <a href="{% url 'cart' %}" class="btn btn-secondary mt-2">
+                <i class="fa fa-arrow-left"></i>
+                Back to Cart
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+
+      <div class="col-lg-4">
+        <div class="order-summary">
+          <div class="summary-title">Order Summary</div>
+
+          <hr />
+
+          <div id="orderItems"></div>
+
+          <hr />
+
+          <div class="d-flex justify-content-between mb-2">
+            <span>Subtotal</span>
+            <span id="checkoutSubtotal">₹0.00</span>
+          </div>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span>Tax (18%)</span>
+            <span id="checkoutTax">₹0.00</span>
+          </div>
+
+          <hr />
+
+          <div class="d-flex justify-content-between">
+            <strong>Total</strong>
+            <strong id="checkoutGrandTotal">₹0.00</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var cart = JSON.parse(localStorage.getItem("shoppingCart") || "[]");
+
+    if (cart.length === 0) {
+      alert("Your cart is empty");
+
+      window.location.href = "/cart";
+
+      return;
+    }
+
+    var subtotal = 0;
+    var html = "";
+
+    cart.forEach(function (item) {
+      var total = item.price * item.quantity;
+
+      subtotal += total;
+
+      html += `
+    <div class="d-flex justify-content-between mb-2">
+    <span>${item.name} (x${item.quantity})</span>
+    <span>₹${total.toFixed(2)}</span>
+    </div>
+    `;
+    });
+
+    document.getElementById("orderItems").innerHTML = html;
+
+    var tax = subtotal * 0.18;
+    var grand = subtotal + tax;
+
+    document.getElementById("checkoutSubtotal").textContent =
+      "₹" + subtotal.toFixed(2);
+    document.getElementById("checkoutTax").textContent = "₹" + tax.toFixed(2);
+    document.getElementById("checkoutGrandTotal").textContent =
+      "₹" + grand.toFixed(2);
+
+    document.getElementById("cartData").value = JSON.stringify(cart);
+  });
+</script>
+
+{% include 'footer.html' %}

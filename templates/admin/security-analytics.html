@@ -1,0 +1,199 @@
+{% load static %} {% block content %} {% include 'admin/menu.html' %}
+
+<style>
+  body {
+    background: #f5f7fb;
+    font-family: "Poppins", sans-serif;
+  }
+
+  /* Page title */
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+
+  .page-header h3 {
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .page-header i {
+    font-size: 28px;
+    margin-right: 10px;
+    color: #6c63ff;
+  }
+
+  /* Stat card */
+
+  .stat-card {
+    border: none;
+    border-radius: 12px;
+    padding: 25px;
+    color: white;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .stat-card h5 {
+    font-size: 14px;
+    opacity: 0.9;
+  }
+
+  .stat-card h2 {
+    font-weight: 700;
+    margin-top: 5px;
+  }
+
+  /* Gradient backgrounds */
+
+  .bg-danger-gradient {
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+  }
+
+  .bg-blue-gradient {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+
+  .bg-green-gradient {
+    background: linear-gradient(135deg, #42e695, #3bb2b8);
+  }
+
+  /* Chart cards */
+
+  .chart-card {
+    border: none;
+    border-radius: 12px;
+    padding: 25px;
+    background: white;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  .chart-card h5 {
+    font-weight: 600;
+    margin-bottom: 15px;
+  }
+
+  /* Responsive */
+
+  @media (max-width: 768px) {
+    .stat-card {
+      margin-bottom: 15px;
+    }
+  }
+</style>
+
+<div class="container-fluid mt-4">
+  <!-- Page Header -->
+
+  <div class="page-header">
+    <i class="mdi mdi-shield-alert-outline"></i>
+
+    <h3>Security Attack Analytics</h3>
+  </div>
+
+  <!-- STATISTICS ROW -->
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="stat-card bg-danger-gradient">
+        <h5>SQL Attacks Today</h5>
+
+        <h2>{{attacks_today}}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+
+  <div class="row mt-4">
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5>Top Attacking Users</h5>
+
+        <canvas id="userChart"></canvas>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="chart-card">
+        <h5>Risk Distribution</h5>
+
+        <canvas id="riskChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+  /* Top attacking users chart */
+
+  var ctx = document.getElementById('userChart');
+
+  new Chart(ctx, {
+
+  type:'bar',
+
+  data:{
+  labels: {{user_labels|safe}},
+  datasets:[{
+  label:'SQL Attacks',
+  data: {{user_data|safe}},
+  backgroundColor:'#ff4b2b',
+  borderRadius:6
+  }]
+  },
+
+  options:{
+  responsive:true,
+  plugins:{
+  legend:{
+  display:false
+  }
+  },
+  scales:{
+  y:{
+  beginAtZero:true
+  }
+  }
+  }
+
+  });
+
+
+  /* Risk distribution chart */
+
+  var ctx2 = document.getElementById('riskChart');
+
+  new Chart(ctx2, {
+
+  type:'doughnut',
+
+  data:{
+  labels:['Safe','Medium','High'],
+  datasets:[{
+  data: {{risk_data|safe}},
+  backgroundColor:[
+  '#2ecc71',
+  '#f39c12',
+  '#e74c3c'
+  ]
+  }]
+  },
+
+  options:{
+  responsive:true,
+  plugins:{
+  legend:{
+  position:'bottom'
+  }
+  }
+  }
+
+  });
+</script>
+
+{% endblock %}

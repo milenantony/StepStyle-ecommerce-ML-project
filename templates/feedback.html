@@ -1,0 +1,257 @@
+{% load static %}
+{% include 'header.html' %}
+
+<style>
+
+.feedback-container{
+margin-top:30px;
+margin-bottom:40px;
+}
+
+.feedback-card{
+background:white;
+border-radius:10px;
+padding:22px;
+box-shadow:0 3px 12px rgba(0,0,0,0.08);
+margin-bottom:25px;
+}
+
+.feedback-title{
+text-align:center;
+margin-bottom:15px;
+}
+
+.feedback-icon{
+width:55px;
+height:55px;
+background:#88c8bc;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+margin:auto;
+margin-bottom:8px;
+}
+
+.feedback-icon i{
+font-size:24px;
+color:white;
+}
+
+.star-rating{
+direction: rtl;
+display:inline-flex;
+font-size:20px;
+margin-bottom:10px;
+}
+
+.star-rating input{
+display:none;
+}
+
+.star-rating label{
+color:#ddd;
+cursor:pointer;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label{
+color:#f39c12;
+}
+
+.feedback-btn{
+border-radius:25px;
+padding:8px 18px;
+font-size:14px;
+font-weight:600;
+}
+
+/* REVIEW LIST */
+
+.review-card{
+display:flex;
+gap:12px;
+background:#fafafa;
+border-radius:8px;
+padding:10px;
+margin-bottom:8px;
+border:1px solid #eee;
+}
+
+.review-avatar{
+width:38px;
+height:38px;
+border-radius:50%;
+background:#88c8bc;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+font-size:16px;
+}
+
+.review-content{
+flex:1;
+}
+
+.review-date{
+font-size:12px;
+color:#888;
+}
+
+.review-message{
+font-size:14px;
+color:#555;
+}
+
+.empty-feedback{
+text-align:center;
+padding:25px;
+color:#999;
+font-size:14px;
+}
+
+</style>
+
+
+<div class="breadcrumbs">
+<div class="container">
+<div class="row">
+<div class="col">
+<p class="bread">
+<span><a href="{% url 'home' %}">Home</a></span> /
+<span>Feedback</span>
+</p>
+</div>
+</div>
+</div>
+</div>
+
+
+<div class="container feedback-container">
+
+<!-- FEEDBACK FORM -->
+
+<div class="feedback-card">
+
+<div class="feedback-title">
+
+<div class="feedback-icon">
+<i class="fa fa-comment"></i>
+</div>
+
+<h4>Share Your Feedback</h4>
+
+</div>
+
+<form action="{% url 'adduserfeedbacksubmit' %}" method="POST">
+{% csrf_token %}
+
+{% if status %}
+<div class="alert alert-success text-center" style="font-size:14px;">
+{{status}}
+</div>
+{% endif %}
+
+<div class="text-center">
+
+<div class="star-rating">
+
+<input type="radio" name="rating" id="star5" value="5">
+<label for="star5">★</label>
+
+<input type="radio" name="rating" id="star4" value="4">
+<label for="star4">★</label>
+
+<input type="radio" name="rating" id="star3" value="3">
+<label for="star3">★</label>
+
+<input type="radio" name="rating" id="star2" value="2">
+<label for="star2">★</label>
+
+<input type="radio" name="rating" id="star1" value="1">
+<label for="star1">★</label>
+
+</div>
+
+</div>
+
+<div class="form-group">
+
+<textarea name="feedback"
+class="form-control"
+rows="3"
+placeholder="Write your feedback..."
+required
+style="border-radius:8px;font-size:14px;padding:10px;"></textarea>
+
+</div>
+
+<div class="text-center">
+
+<button type="submit"
+class="btn btn-primary feedback-btn">
+
+Submit
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+
+<!-- FEEDBACK HISTORY -->
+
+<div class="feedback-card">
+
+<h5 style="margin-bottom:15px;">
+<i class="fa fa-history"></i>
+Previous Feedback
+</h5>
+
+{% if result %}
+
+{% for i in result %}
+
+<div class="review-card">
+
+<div class="review-avatar">
+<i class="fa fa-user"></i>
+</div>
+
+<div class="review-content">
+
+<div class="review-date">
+{{i.date}}
+</div>
+
+<div class="review-message">
+{{i.feedback}}
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<div class="empty-feedback">
+
+No feedback submitted yet.
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+
+{% include 'footer.html' %}

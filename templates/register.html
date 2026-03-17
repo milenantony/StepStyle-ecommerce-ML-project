@@ -1,0 +1,332 @@
+{% load static %}
+{% include 'header.html' %}
+
+
+<div class="breadcrumbs">
+	<div class="container">
+		<div class="row">
+			<div class="col">
+				<p class="bread"><span><a href="{% url 'home' %}">Home</a></span> / <span>Register</span></p>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<style>
+	.register-wrapper {
+		min-height: 80vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #f8f9fa;
+		padding: 40px 0;
+	}
+
+	.register-card {
+		background: white;
+		border-radius: 20px;
+		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+		overflow: hidden;
+		width: 100%;
+		max-width: 800px;
+		/* Wider for 2 columns */
+		padding: 2.5rem;
+		transition: transform 0.3s ease;
+	}
+
+	.register-header {
+		text-align: center;
+		margin-bottom: 2rem;
+		position: relative;
+	}
+
+	.register-header h3 {
+		font-weight: 700;
+		color: #333;
+		margin-bottom: 0.5rem;
+	}
+
+	.register-header p {
+		color: #666;
+		font-size: 0.9rem;
+	}
+
+	.form-group {
+		margin-bottom: 1.2rem;
+		position: relative;
+	}
+
+	.form-label {
+		font-weight: 500;
+		color: #444;
+		margin-bottom: 8px;
+		display: block;
+		font-size: 0.9rem;
+	}
+
+	.form-control-custom {
+		width: 100%;
+		padding: 12px 15px;
+		border: 2px solid #eef2f7;
+		border-radius: 10px;
+		font-size: 0.9rem;
+		transition: all 0.3s;
+		outline: none;
+		color: #333;
+	}
+
+	.form-control-custom:focus {
+		border-color: #80D0C7;
+		box-shadow: 0 0 0 4px rgba(128, 208, 199, 0.2);
+	}
+
+	/* Input icons are optional here to keep it cleaner with 2 cols, 
+       but we can add specific ones if needed. Sticking to clean input for now. */
+
+	.btn-gradient {
+		background: linear-gradient(135deg, #0093E9 0%, #80D0C7 100%);
+		/* Different gradient for variety */
+		color: white;
+		border: none;
+		padding: 12px;
+		border-radius: 10px;
+		font-weight: 600;
+		width: 100%;
+		cursor: pointer;
+		transition: all 0.3s;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+		margin-top: 1rem;
+	}
+
+	.btn-gradient:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 5px 15px rgba(0, 147, 233, 0.3);
+		color: white;
+	}
+
+	.toggle-password {
+		position: absolute;
+		right: 15px;
+		top: 42px;
+		/* Adjusted for label height */
+		cursor: pointer;
+		color: #aaa;
+		transition: color 0.3s;
+	}
+
+	.toggle-password:hover {
+		color: #0093E9;
+	}
+
+	.alert-message {
+		padding: 10px;
+		border-radius: 8px;
+		font-size: 0.9rem;
+		text-align: center;
+		margin-bottom: 20px;
+	}
+
+	.alert-danger-custom {
+		background-color: #fee2e2;
+		color: #dc2626;
+	}
+</style>
+
+<div class="register-wrapper">
+	<div class="register-card">
+		<div class="register-header">
+			<h3>Create Account</h3>
+			<p>Join us today! It only takes a minute.</p>
+		</div>
+
+		<form action="{% url 'adduser' %}" class="contact-form" method="POST">
+			{% csrf_token %}
+
+			{% if status %}
+			<div class="alert-message alert-danger-custom">
+				{{status}}
+			</div>
+			{% endif %}
+
+			<!-- Row 1: Name & Email -->
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="name">First Name</label>
+						<input type="text" id="name" name="name" required class="form-control-custom"
+							placeholder="Your firstname">
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="email">Email</label>
+						<input type="email" id="email" name="email" required class="form-control-custom"
+							pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" placeholder="example@email.com">
+					</div>
+				</div>
+			</div>
+
+			<!-- Row 2: Password -->
+			<div class="row">
+				<div class="col-md-12">
+					<div class="form-group">
+						<label class="form-label" for="password">Password</label>
+						<input type="password" name="password" id="password" required class="form-control-custom"
+							placeholder="Create a strong password">
+						<span onclick="togglePassword('password', 'togglePasswordIcon')" class="toggle-password">
+							<i id="togglePasswordIcon" class="fa fa-eye"></i>
+						</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Row 3: DOB & Gender -->
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="dob">Date of Birth</label>
+						<input type="date" id="dob" required name="dob" class="form-control-custom">
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="gender">Gender</label>
+						<select id="gender" required name="gender" class="form-control-custom">
+							<option value="" disabled selected>Select Gender</option>
+							<option value="Male">Male</option>
+							<option value="Female">Female</option>
+							<option value="Other">Other</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- Row 4: Address -->
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="house">House Name/No.</label>
+						<input type="text" name="house" id="house" required class="form-control-custom"
+							placeholder="e.g. Villa 123">
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="street">Street</label>
+						<input type="text" name="street" id="street" required class="form-control-custom"
+							placeholder="Street Name">
+					</div>
+				</div>
+			</div>
+
+			<!-- Row 5: City & State -->
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="city">City</label>
+						<input type="text" name="city" id="city" required class="form-control-custom"
+							placeholder="City">
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="state">State</label>
+						<input type="text" name="state" id="state" required class="form-control-custom"
+							placeholder="State">
+					</div>
+				</div>
+			</div>
+
+			<!-- Row 6: Phone & Username -->
+			<div class="row">
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="phone_number">Phone Number</label>
+						<input type="tel" name="phone_number" id="phone_number" pattern="[6-9][0-9]{9}" required
+							class="form-control-custom" placeholder="10-digit mobile number" maxlength="10">
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="form-group">
+						<label class="form-label" for="username">Username</label>
+						<input type="text" name="username" id="username" required class="form-control-custom"
+							placeholder="Choose a username">
+					</div>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<input type="submit" name="submit" value="Register Now" class="btn-gradient">
+			</div>
+
+			<div class="text-center mt-3">
+				<p style="font-size: 0.9rem;">Already have an account? <a href="{% url 'login' %}"
+						style="color: #0093E9; font-weight: 600;">Login Here</a></p>
+			</div>
+		</form>
+	</div>
+</div>
+<script>
+	// Password toggle functionality
+	function togglePassword(inputId, iconId) {
+		var passwordInput = document.getElementById(inputId);
+		var toggleIcon = document.getElementById(iconId);
+
+		if (passwordInput.type === "password") {
+			passwordInput.type = "text";
+			toggleIcon.classList.remove("fa-eye");
+			toggleIcon.classList.add("fa-eye-slash");
+		} else {
+			passwordInput.type = "password";
+			toggleIcon.classList.remove("fa-eye-slash");
+			toggleIcon.classList.add("fa-eye");
+		}
+	}
+
+	// Real-time email validation
+	document.addEventListener('DOMContentLoaded', function () {
+		var emailInput = document.getElementById('email');
+		var phoneInput = document.getElementById('phone_number');
+
+		// Email validation feedback
+		if (emailInput) {
+			emailInput.addEventListener('input', function () {
+				var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+				if (this.value && !emailPattern.test(this.value)) {
+					this.setCustomValidity('Please enter a valid email address (e.g., user@example.com)');
+					this.style.borderColor = '#dc3545';
+				} else {
+					this.setCustomValidity('');
+					this.style.borderColor = this.value ? '#28a745' : '';
+				}
+			});
+		}
+
+		// Phone number validation feedback
+		if (phoneInput) {
+			phoneInput.addEventListener('input', function () {
+				// Only allow digits
+				this.value = this.value.replace(/[^0-9]/g, '');
+
+				var phonePattern = /^[6-9][0-9]{9}$/;
+				if (this.value && !phonePattern.test(this.value)) {
+					this.setCustomValidity('Please enter a valid 10-digit Indian mobile number (starting with 6-9)');
+					this.style.borderColor = '#dc3545';
+				} else {
+					this.setCustomValidity('');
+					this.style.borderColor = this.value ? '#28a745' : '';
+				}
+			});
+
+			// Prevent non-numeric input
+			phoneInput.addEventListener('keypress', function (e) {
+				if (e.which < 48 || e.which > 57) {
+					e.preventDefault();
+				}
+			});
+		}
+	});
+</script>
+{% include 'footer.html' %}

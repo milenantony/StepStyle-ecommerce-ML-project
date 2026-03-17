@@ -1,0 +1,178 @@
+{% load static %} {% include 'header.html' %}
+
+<style>
+  .dashboard-container {
+    margin-top: 40px;
+    margin-bottom: 60px;
+  }
+
+  .dashboard-title {
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    border-radius: 10px;
+    padding: 25px;
+    color: white;
+    text-align: center;
+    transition: 0.3s;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  .stat-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+  }
+
+  .card-total {
+    background: #3498db;
+  }
+
+  .card-safe {
+    background: #27ae60;
+  }
+
+  .card-medium {
+    background: #f39c12;
+  }
+
+  .card-attack {
+    background: #e74c3c;
+  }
+
+  .chart-box {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    margin-top: 50px;
+  }
+</style>
+
+<div class="breadcrumbs">
+  <div class="container">
+    <div class="row">
+      <div class="col">
+        <p class="bread">
+          <span><a href="{% url 'home' %}">Home</a></span> /
+          <span>Security Dashboard</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container dashboard-container">
+  <h2 class="dashboard-title">Security Monitoring Dashboard</h2>
+
+  <div class="row text-center">
+    <!-- TOTAL -->
+
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="stat-card card-total">
+        <div class="stat-icon">📊</div>
+
+        <h2>{{ total }}</h2>
+
+        <p>Total Transactions</p>
+      </div>
+    </div>
+
+    <!-- SAFE -->
+
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="stat-card card-safe">
+        <div class="stat-icon">🛡</div>
+
+        <h2>{{ success }}</h2>
+
+        <p>Safe Payments</p>
+      </div>
+    </div>
+
+    <!-- MEDIUM -->
+
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="stat-card card-medium">
+        <div class="stat-icon">⚠</div>
+
+        <h2>{{ medium }}</h2>
+
+        <p>Medium Alerts</p>
+      </div>
+    </div>
+
+    <!-- ATTACK -->
+
+    <div class="col-md-3 col-sm-6 mb-4">
+      <div class="stat-card card-attack">
+        <div class="stat-icon">🚨</div>
+
+        <h2>{{ attacks }}</h2>
+
+        <p>SQL Attacks</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART SECTION -->
+
+  <div class="chart-box">
+    <h4 style="text-align: center; margin-bottom: 25px">
+      Transaction Security Analytics
+    </h4>
+
+    <canvas id="securityChart" height="110"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+  const ctx = document.getElementById('securityChart').getContext('2d');
+
+  new Chart(ctx, {
+
+  type:'bar',
+
+  data:{
+  labels:['Safe Payments','Medium Alerts','SQL Attacks'],
+
+  datasets:[{
+
+  data:[
+  {{ success|default:0 }},
+  {{ medium|default:0 }},
+  {{ attacks|default:0 }}
+  ],
+
+  backgroundColor:[
+  '#27ae60',
+  '#f39c12',
+  '#e74c3c'
+  ],
+
+  borderRadius:6
+
+  }]
+
+  },
+
+  options:{
+  responsive:true,
+  plugins:{legend:{display:false}},
+  scales:{y:{beginAtZero:true}}
+  }
+
+  });
+</script>
+
+{% include 'footer.html' %}

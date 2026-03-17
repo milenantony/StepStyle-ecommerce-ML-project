@@ -1,0 +1,346 @@
+{% load static %} {% block content %} {% include 'admin/menu.html' %}
+
+<style>
+  .inventory-wrapper {
+    padding: 25px;
+  }
+
+  .inventory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+
+  .inventory-title {
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .search-box {
+    display: flex;
+    gap: 10px;
+  }
+
+  .search-input {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    width: 220px;
+  }
+
+  .filter-select {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+  }
+
+  /* PRODUCT CARD */
+
+  .product-card {
+    display: flex;
+    align-items: center;
+    background: white;
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    transition: 0.25s;
+    gap: 30px;
+  }
+
+  .product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  /* LEFT */
+
+  .product-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 1;
+  }
+
+  .product-img {
+    width: 70px;
+    height: 70px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .product-details {
+    line-height: 1.4;
+  }
+
+  .product-name {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .product-category {
+    font-size: 12px;
+    background: #eef2f7;
+    padding: 4px 8px;
+    border-radius: 5px;
+    display: inline-block;
+    margin-bottom: 4px;
+  }
+
+  .product-description {
+    font-size: 13px;
+    color: #777;
+  }
+
+  /* PRICE + STOCK */
+
+  .product-info {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    min-width: 260px;
+    justify-content: center;
+  }
+
+  .info-box {
+    text-align: center;
+    width: 110px;
+  }
+
+  .info-title {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 6px;
+  }
+
+  .info-value {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  /* PRICE */
+
+  .price {
+    color: #27ae60;
+  }
+
+  /* STOCK */
+
+  .stock-badge {
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+  }
+
+  /* STOCK COLORS */
+
+  .stock-good {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .stock-medium {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .stock-low {
+    background: #f8d7da;
+    color: #721c24;
+  }
+
+  /* LOW STOCK LABEL */
+
+  .low-stock {
+    background: #ff4d4f;
+    color: white;
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+
+  /* ACTION BUTTONS */
+
+  .product-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .action-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .edit-btn {
+    background: #e8f7ee;
+    color: #28a745;
+  }
+
+  .delete-btn {
+    background: #fdeaea;
+    color: #dc3545;
+  }
+
+  .action-btn:hover {
+    transform: scale(1.1);
+  }
+</style>
+
+<div class="inventory-wrapper">
+  <div class="inventory-header">
+    <div class="inventory-title">
+      <i class="mdi mdi-package-variant"></i> Product Inventory
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search product..."
+      />
+
+      <select id="categoryFilter" class="filter-select">
+        <option value="all">All Categories</option>
+        <option value="Women">Women</option>
+        <option value="Men">Men</option>
+      </select>
+
+      <a href="{% url 'inventory_analytics' %}" class="btn btn-primary">
+        📈 View Analytics
+      </a>
+    </div>
+  </div>
+
+  <div id="productList">
+    {% for i in result %}
+
+    <div
+      class="product-card"
+      data-name="{{i.item_name|lower}}"
+      data-category="{{i.product_category}}"
+    >
+      <!-- LEFT -->
+
+      <div class="product-left">
+        <img src="/media/{{i.image}}" class="product-img" />
+
+        <div class="product-details">
+          <div class="product-name">
+            {{i.item_name}} {% if i.qty <= 5 %}
+            <span class="low-stock">LOW STOCK</span>
+            {% endif %}
+          </div>
+
+          <div class="product-category">{{i.product_category}}</div>
+
+          <div class="product-description">{{i.description}}</div>
+        </div>
+      </div>
+
+      <!-- PRICE + STOCK -->
+
+      <div class="product-info">
+        <div class="info-box">
+          <div class="info-title">Price</div>
+
+          <div class="info-value price">₹{{i.rate}}</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-title">Stock</div>
+
+          {% if i.qty > 10 %}
+
+          <span class="stock-badge stock-good"> {{i.qty}} Available </span>
+
+          {% elif i.qty > 5 %}
+
+          <span class="stock-badge stock-medium"> {{i.qty}} Limited </span>
+
+          {% else %}
+
+          <span class="stock-badge stock-low"> {{i.qty}} Critical </span>
+
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ACTIONS -->
+
+      <div class="product-actions">
+        <a href="{% url 'productupdate' id=i.id %}" class="action-btn edit-btn">
+          <i class="mdi mdi-pencil"></i>
+        </a>
+
+        <a
+          href="{% url 'productdelete' id=i.id %}"
+          class="action-btn delete-btn"
+          onclick="return confirm('Delete this product?');"
+        >
+          <i class="mdi mdi-delete"></i>
+        </a>
+      </div>
+    </div>
+
+    {% empty %}
+
+    <div class="alert alert-info">No products available</div>
+
+    {% endfor %}
+  </div>
+</div>
+
+<footer class="footer"></footer>
+
+<script src="{% static 'admin/vendors/js/vendor.bundle.base.js' %}"></script>
+<script src="{% static 'admin/js/off-canvas.js' %}"></script>
+<script src="{% static 'admin/js/hoverable-collapse.js' %}"></script>
+<script src="{% static 'admin/js/misc.js' %}"></script>
+
+<script>
+  /* SEARCH + FILTER */
+
+  const searchInput = document.getElementById("searchInput");
+  const categoryFilter = document.getElementById("categoryFilter");
+
+  function filterProducts() {
+    const search = searchInput.value.toLowerCase();
+    const category = categoryFilter.value;
+
+    document.querySelectorAll(".product-card").forEach((card) => {
+      const name = card.dataset.name;
+      const cat = card.dataset.category;
+
+      let show = true;
+
+      if (search && !name.includes(search)) {
+        show = false;
+      }
+
+      if (category !== "all" && cat !== category) {
+        show = false;
+      }
+
+      card.style.display = show ? "flex" : "none";
+    });
+  }
+
+  searchInput.addEventListener("keyup", filterProducts);
+  categoryFilter.addEventListener("change", filterProducts);
+</script>
+
+{% endblock %}

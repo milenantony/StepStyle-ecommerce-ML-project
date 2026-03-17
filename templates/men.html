@@ -1,0 +1,137 @@
+{% load static %}
+{% include 'header.html' %}
+
+<div class="breadcrumbs">
+	<div class="container">
+		<div class="row">
+			<div class="col">
+				<p class="bread"><span><a href="{% url 'home' %}">Home</a></span> / <span>Men</span></p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="breadcrumbs-two">
+	<div class="container">
+		<div class="row">
+			<div class="col">
+				<div class="breadcrumbs-img" style="background-image: url({% static 'images/img_bg_1.jpg' %});">
+					<h2>Men's</h2>
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+<div class="colorlib-product">
+	<div class="container">
+		<div class="row">
+			<div class="col-lg-12 col-xl-12">
+				<div class="row row-pb-md">
+					{% for i in result %}
+					<div class="col-lg-4 mb-4 text-center">
+						<div class="product-entry border">
+							{% if request.session.uid %}
+							<a href="{% url 'shop' id=i.id %}" class="prod-img">
+								<img src="/media/{{i.image}}" class="img-fluid" alt="Free html5 bootstrap 4 template"
+									style="height: 300px; width: 100%; object-fit: cover;">
+							</a>
+							{% else %}
+							<a href="#" class="prod-img">
+								<img src="/media/{{i.image}}" class="img-fluid" alt="Free html5 bootstrap 4 template"
+									style="height: 300px; width: 100%; object-fit: cover;">
+							</a>
+							{% endif %}
+							<div class="desc">
+								<h2><a href="#">{{i.item_name}}</a></h2>
+								<span class="price">₹{{i.rate}}.00</span>
+								<span class="size">Size: {{i.size}}</span>
+								{% if request.session.uid %}
+								<div class="mt-3">
+									<!-- <button class="btn btn-primary btn-sm add-to-cart-btn mb-2" style="margin-right: 5px;"
+										data-product-id="{{i.id}}" data-product-name="{{i.item_name|escapejs}}"
+										data-product-price="{{i.rate}}" data-product-image="{{i.image}}">
+										<i class="fa fa-shopping-cart"></i> Add to Cart
+									</button> -->
+									<a href="{% url 'shop' id=i.id %}" class="btn btn-outline-primary btn-sm">
+										View Details
+									</a>
+								</div>
+								{% else %}
+								<div class="mt-3">
+									<a href="{% url 'login' %}" class="btn btn-primary btn-sm">
+										Login to Purchase
+									</a>
+								</div>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+					{% endfor %}
+
+				</div>
+
+			</div>
+		</div>
+	</div>
+</div>
+
+
+<script>
+	// Use event delegation for Add to Cart buttons
+	document.addEventListener('click', function (e) {
+		if (e.target.closest('.add-to-cart-btn')) {
+			var button = e.target.closest('.add-to-cart-btn');
+			var productId = button.getAttribute('data-product-id');
+			var productName = button.getAttribute('data-product-name');
+			var productPrice = button.getAttribute('data-product-price');
+			var productImage = button.getAttribute('data-product-image');
+			addToCartFromList(productId, productName, productPrice, productImage);
+		}
+	});
+
+	function addToCartFromList(productId, productName, productPrice, productImage) {
+		// Get existing cart from localStorage or create new one
+		var cart = JSON.parse(localStorage.getItem('shoppingCart') || '[]');
+
+		// Check if product already exists in cart
+		var existingItem = cart.find(item => item.id === productId);
+
+		if (existingItem) {
+			// Update quantity if product exists
+			existingItem.quantity = parseInt(existingItem.quantity) + 1;
+		} else {
+			// Add new product to cart
+			cart.push({
+				id: productId,
+				name: productName,
+				price: productPrice,
+				image: productImage,
+				quantity: 1
+			});
+		}
+
+		// Save cart to localStorage
+		localStorage.setItem('shoppingCart', JSON.stringify(cart));
+
+		// Show success message
+		alert('Product added to cart successfully!');
+
+		// Optional: Update cart count in header if you have one
+		updateCartCount();
+	}
+
+	function updateCartCount() {
+		var cart = JSON.parse(localStorage.getItem('shoppingCart') || '[]');
+		var totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+		var cartCountElement = document.getElementById('cartCount');
+		var cartCountGuestElement = document.getElementById('cartCountGuest');
+		if (cartCountElement) {
+			cartCountElement.textContent = totalItems;
+		}
+		if (cartCountGuestElement) {
+			cartCountGuestElement.textContent = totalItems;
+		}
+	}
+</script>
+{% include 'footer.html' %}
